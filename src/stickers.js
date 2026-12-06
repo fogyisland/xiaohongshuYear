@@ -140,6 +140,13 @@
     if (!els.list) return;
     els.list.textContent = '';
     if (els.count) els.count.textContent = stickers.length + ' 个';
+    if (els.tip) {
+      var hasAny = stickers.length > 0;
+      els.tip.classList.toggle('is-active', hasAny);
+      els.tip.textContent = hasAny
+        ? '✋ 按住上方海报上的贴纸可自由拖动，下方按钮可缩放 / 旋转'
+        : '👆 点选贴纸后，按住上方海报上的贴纸可直接拖动位置';
+    }
 
     stickers.forEach(function (item) {
       var row = document.createElement('li');
@@ -148,6 +155,10 @@
       var label = document.createElement('span');
       label.className = 'sticker-emoji';
       label.textContent = displayLabel(item.emoji);
+
+      var dragTag = document.createElement('span');
+      dragTag.className = 'sticker-drag-hint';
+      dragTag.textContent = '海报上可拖动';
 
       var tools = document.createElement('div');
       tools.className = 'sticker-tools';
@@ -164,6 +175,7 @@
       tools.appendChild(removeBtn);
 
       row.appendChild(label);
+      row.appendChild(dragTag);
       row.appendChild(tools);
       els.list.appendChild(row);
     });

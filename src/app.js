@@ -177,6 +177,7 @@
       stickerChoices: byId('sticker-choices'),
       stickerList: byId('sticker-list'),
       stickerCount: byId('sticker-count'),
+      stickerDragTip: byId('sticker-drag-tip'),
       title: byId('in-title'),
       summary: byId('in-summary'),
       owner: byId('in-owner'),
@@ -621,7 +622,7 @@
 
   function initStickers() {
     Stickers.init({
-      els: { canvas: els.poster, list: els.stickerList, count: els.stickerCount },
+      els: { canvas: els.poster, list: els.stickerList, count: els.stickerCount, tip: els.stickerDragTip },
       handlers: {
         onChange: function () {
           requestRender();
@@ -1117,8 +1118,10 @@
     els.stickerChoices.addEventListener('click', function (event) {
       var chip = event.target.closest ? event.target.closest('.chip-sticker') : null;
       if (chip) {
+        var isFirst = Stickers.list().length === 0;
         Bridge.vibrateShort('light');
         Stickers.add(chip.getAttribute('data-sticker-emoji'));
+        if (isFirst) toast('已贴到海报上 · 按住海报上的贴纸可直接拖动');
       }
     });
 

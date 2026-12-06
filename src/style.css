@@ -3001,6 +3001,44 @@ body.is-editing .actions {
   transform: scale(0.98);
 }
 
+/* ---------- 贴纸拖动引导与矢量工具 ---------- */
+
+.sticker-drag-tip {
+  margin-bottom: 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.sticker-drag-tip.is-active {
+  border-color: var(--festive-gold);
+  background: rgba(194, 145, 62, 0.12);
+  color: var(--gold-text);
+}
+
+.is-dark .sticker-drag-tip.is-active {
+  background: rgba(239, 197, 122, 0.12);
+  color: #f3ce85;
+}
+
+.sticker-drag-hint {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-faint);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* ---------- 矢量贴纸与缩放旋转工具 ---------- */
 
 .chip-sticker-vec {
