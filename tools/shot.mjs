@@ -208,6 +208,12 @@ async function clickSafe(page, selector) {
       const tabBtn = document.querySelector('#studio-tabs .studio-tab[data-tab="' + tabId + '"]');
       if (tabBtn) tabBtn.click();
     }
+    const moded = element.closest('.panel[data-style-panel].is-mode-hidden');
+    if (moded) {
+      const modeId = moded.getAttribute('data-style-panel');
+      const modeBtn = document.querySelector('#style-mode-switch .style-mode-btn[data-style-mode="' + modeId + '"]');
+      if (modeBtn) modeBtn.click();
+    }
     if (element.closest('.panel-fold')) return;
     const panel = element.closest('.panel.is-collapsed');
     if (panel) {
@@ -1096,14 +1102,47 @@ async function scenarioSamples(browser) {
     folded.themeFoldText.indexOf('当前：') === 0 && folded.sparkles === 6,
     `${folded.themeFoldText} / 星星 ${folded.sparkles}`);
 
-  /* 切到第 2 页「风格」：模板和「我要变」一起出现 */
+  /* 切到第 2 页「风格」：顶部二选一双栏切换，默认只展示「灵感模板」，点右侧切换到「自由/随机」 */
   await clickSafe(page, '#studio-tabs .studio-tab[data-tab="style"]');
-  await settle(400);
-  const themeOpen = await foldState();
-  expect('切到「风格」页签自动展开「我要变」，模板与风格一起展示',
-    !themeOpen.theme.collapsed && themeOpen.theme.bodyShown && themeOpen.theme.expanded === 'true' &&
-    !themeOpen.samples.collapsed && themeOpen.samples.bodyShown,
-    JSON.stringify(themeOpen));
+  await settle(350);
+  const styleDefault = await page.evaluate(() => ({
+    switchShown: !document.getElementById('style-mode-switch').classList.contains('is-tab-hidden'),
+    samplesShown: !document.getElementById('panel-samples').classList.contains('is-mode-hidden'),
+    themeHidden: document.getElementById('panel-theme').classList.contains('is-mode-hidden'),
+    nudgeVisible: getComputedStyle(document.getElementById('style-mode-nudge')).display !== 'none'
+  }));
+  expect('切到「风格」页签展示二选一分段开关，默认仅展开灵感模板且右侧带轻提醒',
+    styleDefault.switchShown && styleDefault.samplesShown && styleDefault.themeHidden && styleDefault.nudgeVisible,
+    JSON.stringify(styleDefault));
+
+  await clickSafe(page, '#btn-jump-custom');
+  await settle(350);
+  const customModeState = await page.evaluate(() => ({
+    samplesHidden: document.getElementById('panel-samples').classList.contains('is-mode-hidden'),
+    themeShown: !document.getElementById('panel-theme').classList.contains('is-mode-hidden') &&
+      !document.getElementById('panel-theme').classList.contains('is-collapsed'),
+    nudgeGone: getComputedStyle(document.getElementById('style-mode-nudge')).display === 'none'
+  }));
+  expect('点底部快捷切链/右侧开关可互斥切到「自由/随机」，自动展开且收起提醒点',
+    customModeState.samplesHidden && customModeState.themeShown && customModeState.nudgeGone,
+    JSON.stringify(customModeState));
+
+  await clickSafe(page, '#btn-theme-toggle');
+  await settle(250);
+  const themeClosed = await foldState();
+  expect('在自由模式内仍可手动收起「自由换风格」',
+    themeClosed.theme.collapsed && !themeClosed.theme.bodyShown && themeClosed.theme.action === '展开',
+    JSON.stringify(themeClosed.theme));
+
+  await clickSafe(page, '#btn-mode-templates');
+  await settle(300);
+  const backToTemplates = await page.evaluate(() => ({
+    samplesShown: !document.getElementById('panel-samples').classList.contains('is-mode-hidden'),
+    themeHidden: document.getElementById('panel-theme').classList.contains('is-mode-hidden')
+  }));
+  expect('点左侧开关互斥切回「灵感模板」',
+    backToTemplates.samplesShown && backToTemplates.themeHidden,
+    JSON.stringify(backToTemplates));
 
   await clickSafe(page, '#btn-samples-toggle');
   await settle(300);
@@ -1120,13 +1159,6 @@ async function scenarioSamples(browser) {
     !samplesOpen.samples.collapsed && samplesOpen.samples.bodyShown &&
     samplesOpen.samples.expanded === 'true' && samplesOpen.samples.action === '收起',
     JSON.stringify(samplesOpen.samples));
-
-  await clickSafe(page, '#btn-theme-toggle');
-  await settle(300);
-  const themeClosed = await foldState();
-  expect('再点一下收起「我要变」',
-    themeClosed.theme.collapsed && !themeClosed.theme.bodyShown && themeClosed.theme.action === '展开',
-    JSON.stringify(themeClosed.theme));
 
   /* 首屏行动入口、档案编号、骑缝章与小红书卖点 */
   const badges = await page.evaluate(() => ({
@@ -1407,10 +1439,12 @@ async function scenarioSamples(browser) {
     `${reducedFrame1} → ${reducedFrame2}`);
   await reducedPage.close();
 
-  /* 风格选择区：先切到「风格」页签，再确保展开 */
+  /* 风格选择区：先切到「风格 → 自由/随机」，再确保展开 */
   await page.evaluate(() => {
     const tab = document.querySelector('#studio-tabs .studio-tab[data-tab="style"]');
     if (tab) tab.click();
+    const customBtn = document.getElementById('btn-mode-custom');
+    if (customBtn) customBtn.click();
     const panel = document.getElementById('panel-theme');
     if (panel.classList.contains('is-collapsed')) {
       document.getElementById('btn-theme-toggle').click();
@@ -1578,13 +1612,15 @@ async function scenarioSamples(browser) {
     autoStopped);
 
   await clickSafe(page, '#studio-tabs .studio-tab[data-tab="style"]');
+  await clickSafe(page, '#btn-mode-templates');
   await settle(200);
 
   const strip = await page.evaluate(() => ({
     cards: document.querySelectorAll('#samples .sample-card').length,
     thumbs: document.querySelectorAll('#samples .sample-thumb').length,
     visible: !document.getElementById('panel-samples').hidden &&
-      !document.getElementById('panel-samples').classList.contains('is-tab-hidden'),
+      !document.getElementById('panel-samples').classList.contains('is-tab-hidden') &&
+      !document.getElementById('panel-samples').classList.contains('is-mode-hidden'),
     hint: document.getElementById('hint-next').textContent
   }));
   expect('第 2 页「风格」展示样例缩略图',

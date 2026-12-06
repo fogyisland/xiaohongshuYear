@@ -64,6 +64,8 @@
     decor: '滤镜贴纸'
   };
   var visitedTabs = { photos: true, style: false, text: false, decor: false };
+  var styleMode = 'templates';
+  var customModeVisited = false;
   var dualCardEnabled = false;
   var previewShowingP2 = false;
   var cachedPosterDataUrl = '';
@@ -164,6 +166,10 @@
       post: byId('btn-post'),
       actions: byId('actions'),
       samples: byId('samples'),
+      styleModeSwitch: byId('style-mode-switch'),
+      btnModeCustom: byId('btn-mode-custom'),
+      btnJumpCustom: byId('btn-jump-custom'),
+      btnJumpTemplates: byId('btn-jump-templates'),
       panelSamples: byId('panel-samples'),
       panelTheme: byId('panel-theme'),
       filterChoices: byId('filter-choices'),
@@ -382,10 +388,26 @@
     document.body.classList.add('is-workbench');
     if (els.studioTabs) els.studioTabs.hidden = false;
 
+    if (els.styleModeSwitch) {
+      els.styleModeSwitch.classList.toggle('is-tab-hidden', activeTab !== 'style');
+      var modeBtns = els.styleModeSwitch.querySelectorAll('.style-mode-btn');
+      Array.prototype.forEach.call(modeBtns, function (btn) {
+        var m = btn.getAttribute('data-style-mode');
+        var on = m === styleMode;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        if (m === 'custom') btn.classList.toggle('is-visited', customModeVisited);
+      });
+    }
+
     var panels = document.querySelectorAll('.panel[data-tab]');
     Array.prototype.forEach.call(panels, function (panel) {
       var tab = panel.getAttribute('data-tab');
       panel.classList.toggle('is-tab-hidden', tab !== activeTab);
+      var stylePanel = panel.getAttribute('data-style-panel');
+      if (stylePanel) {
+        panel.classList.toggle('is-mode-hidden', stylePanel !== styleMode);
+      }
     });
 
     if (els.studioTabs) {
@@ -400,12 +422,34 @@
     }
   }
 
+  function setStyleMode(mode) {
+    var next = mode === 'custom' ? 'custom' : 'templates';
+    styleMode = next;
+    if (next === 'custom') {
+      customModeVisited = true;
+      if (els.panelTheme && els.panelTheme.classList.contains('is-collapsed')) {
+        els.panelTheme.classList.remove('is-collapsed');
+        var toggleBtn = byId('btn-theme-toggle');
+        var action = byId('theme-fold-action');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+        if (action) action.textContent = '收起';
+      }
+      renderStylePreview();
+    } else {
+      Play.stopAutoCycle();
+      Samples.syncDots(els.samples);
+    }
+    syncTabsVisibility();
+  }
+
   function ensureTabPanelInView(tab) {
     var sticky = byId('workbench-sticky');
-    var firstPanel = document.querySelector('.panel[data-tab="' + tab + '"]:not([hidden]):not(.is-tab-hidden)');
-    if (!sticky || !firstPanel) return;
+    var target = tab === 'style' && els.styleModeSwitch
+      ? els.styleModeSwitch
+      : document.querySelector('.panel[data-tab="' + tab + '"]:not([hidden]):not(.is-tab-hidden):not(.is-mode-hidden)');
+    if (!sticky || !target) return;
     var stickyRect = sticky.getBoundingClientRect();
-    var panelRect = firstPanel.getBoundingClientRect();
+    var panelRect = target.getBoundingClientRect();
     if (panelRect.top < stickyRect.bottom + 8 || (Photos.count() > 0 && panelRect.top > global.innerHeight * 0.68)) {
       var targetY = Math.max(0, global.scrollY + panelRect.top - stickyRect.bottom - 16);
       global.scrollTo(0, targetY);
@@ -418,14 +462,7 @@
     activeTab = tab;
     visitedTabs[tab] = true;
     if (tab === 'style') {
-      if (els.panelTheme && els.panelTheme.classList.contains('is-collapsed')) {
-        els.panelTheme.classList.remove('is-collapsed');
-        var toggleBtn = byId('btn-theme-toggle');
-        var action = byId('theme-fold-action');
-        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
-        if (action) action.textContent = '收起';
-      }
-      renderStylePreview();
+      if (isStylePreviewVisible()) renderStylePreview();
       Samples.syncDots(els.samples);
     }
     syncTabsVisibility();
@@ -991,6 +1028,29 @@
       });
     }
 
+    if (els.styleModeSwitch) {
+      els.styleModeSwitch.addEventListener('click', function (event) {
+        var modeBtn = event.target.closest ? event.target.closest('.style-mode-btn') : null;
+        if (!modeBtn) return;
+        Bridge.vibrateShort('light');
+        setStyleMode(modeBtn.getAttribute('data-style-mode'));
+      });
+    }
+
+    if (els.btnJumpCustom) {
+      els.btnJumpCustom.addEventListener('click', function () {
+        Bridge.vibrateShort('light');
+        setStyleMode('custom');
+      });
+    }
+
+    if (els.btnJumpTemplates) {
+      els.btnJumpTemplates.addEventListener('click', function () {
+        Bridge.vibrateShort('light');
+        setStyleMode('templates');
+      });
+    }
+
     if (els.filterChoices) {
       els.filterChoices.addEventListener('click', function (event) {
         var chip = event.target.closest ? event.target.closest('.chip') : null;
@@ -1292,6 +1352,8 @@
   global.ArchiveApp = {
     setTab: setActiveTab,
     getTab: function () { return activeTab; },
+    setStyleMode: setStyleMode,
+    getStyleMode: function () { return styleMode; },
     allStepsDone: allStepsDone,
     getProgress: function () { return completedStepCount(); }
   };

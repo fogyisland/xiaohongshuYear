@@ -2893,8 +2893,112 @@ body.is-editing .actions {
   box-shadow: 0 3px 10px -4px var(--red-deep);
 }
 
-.panel.is-tab-hidden {
+.panel.is-tab-hidden,
+.style-mode-switch.is-tab-hidden,
+.panel.is-mode-hidden {
   display: none !important;
+}
+
+/* ---------- 第 2 页二选一分段开关（灵感模板 | 自由/随机） ---------- */
+
+.style-mode-switch {
+  display: flex;
+  margin-top: 12px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-light);
+  box-shadow: 0 10px 20px -14px var(--shadow);
+}
+
+.style-mode-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.style-mode-btn + .style-mode-btn {
+  margin-left: 6px;
+}
+
+.style-mode-btn.is-active {
+  border-color: var(--red-deep);
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 4px 12px -4px var(--red-deep);
+}
+
+.style-mode-badge {
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(140, 100, 34, 0.14);
+  color: var(--gold-text);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.is-dark .style-mode-badge {
+  background: rgba(239, 197, 122, 0.16);
+  color: #f3ce85;
+}
+
+.style-mode-btn.is-active .style-mode-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.style-mode-nudge {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--festive-gold);
+  box-shadow: 0 0 8px 2px rgba(239, 197, 122, 0.72);
+  animation: spark-twinkle 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.style-mode-btn.is-active .style-mode-nudge,
+.style-mode-btn.is-visited .style-mode-nudge {
+  display: none;
+}
+
+.mode-jump {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--gold-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mode-jump:active {
+  transform: scale(0.98);
 }
 
 /* ---------- 矢量贴纸与缩放旋转工具 ---------- */

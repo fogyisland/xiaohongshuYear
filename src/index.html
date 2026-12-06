@@ -148,7 +148,19 @@
       <p class="hint">照片仅本地处理 · 最多 9 张，选好后点下方「下一步」</p>
     </section>
 
-    <section class="panel" id="panel-samples" data-tab="style">
+    <div class="style-mode-switch" id="style-mode-switch" data-tab="style" role="tablist" aria-label="选择风格方式">
+      <button type="button" class="style-mode-btn is-active" id="btn-mode-templates" role="tab" aria-selected="true" data-style-mode="templates">
+        <span class="style-mode-label">🖼️ 灵感模板</span>
+        <span class="style-mode-badge">11套</span>
+      </button>
+      <button type="button" class="style-mode-btn" id="btn-mode-custom" role="tab" aria-selected="false" data-style-mode="custom">
+        <span class="style-mode-label">🎲 自由/随机</span>
+        <span class="style-mode-badge">9种</span>
+        <span class="style-mode-nudge" id="style-mode-nudge" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <section class="panel" id="panel-samples" data-tab="style" data-style-panel="templates">
       <div class="panel-head">
         <h2 class="panel-title">灵感模板</h2>
         <span class="count">左右滑动 · 点一下预览风格</span>
@@ -162,13 +174,14 @@
         <div class="samples" id="samples"></div>
         <div class="sample-dots" id="sample-dots" aria-hidden="true"></div>
         <p class="hint">仅预览和套用风格与文案，不会添加或改动你的照片</p>
+        <button type="button" class="mode-jump" id="btn-jump-custom">想自己挑版式或随机摇一摇？切到「自由/随机」→</button>
       </div>
     </section>
 
-    <section class="panel is-collapsed" id="panel-theme" data-tab="style">
+    <section class="panel is-collapsed" id="panel-theme" data-tab="style" data-style-panel="custom">
       <div class="panel-head">
-        <h2 class="panel-title">我要变</h2>
-        <span class="count">换个样子</span>
+        <h2 class="panel-title">自由换风格</h2>
+        <span class="count">随机 · 轮播 · 9套版式</span>
       </div>
       <button type="button" class="panel-fold panel-fold-theme" id="btn-theme-toggle" aria-expanded="false" aria-controls="theme-body">
         <span class="panel-spark" aria-hidden="true"></span>
@@ -190,6 +203,7 @@
           </div>
         </div>
         <div class="chips style-chips" id="style-chips" role="radiogroup" aria-label="风格"></div>
+        <button type="button" class="mode-jump" id="btn-jump-templates">想直接套用现成爆款搭配？切回「灵感模板」→</button>
       </div>
     </section>
 
