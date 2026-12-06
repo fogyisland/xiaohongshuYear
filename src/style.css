@@ -880,8 +880,8 @@ body,
 }
 
 .stage-inner {
-  width: 58%;
-  max-width: 214px;
+  width: 84%;
+  max-width: 344px;
   margin: 0 auto;
   padding: 6px;
   border-radius: 15px;
@@ -893,7 +893,7 @@ body,
 /* 向下滚动编辑下方选项时自动收紧吸顶海报，给底部照片/表单留足视野 */
 .workbench-sticky.is-compact .stage-inner {
   width: 40%;
-  max-width: 148px;
+  max-width: 150px;
   padding: 5px;
   border-radius: 13px;
 }
@@ -923,11 +923,11 @@ body,
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
-/* 调整态：无论是否滚动，海报均放大到最大，方便精确拖动 */
+/* 调整态：即使在滚动收紧态下也保持大图，方便精确拖动 */
 .workbench-sticky .stage.is-adjusting .stage-inner {
   width: 86%;
-  max-width: 372px;
-  padding: 8px;
+  max-width: 360px;
+  padding: 6px;
 }
 
 .page.is-busy .stage {
@@ -947,7 +947,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  max-width: 276px;
+  max-width: 344px;
   margin: 8px auto 0;
 }
 

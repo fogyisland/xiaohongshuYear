@@ -705,16 +705,25 @@ async function scenarioUiStates(browser) {
   await settle(300);
   const step1State = await page.evaluate(() => ({
     generateDisabled: document.getElementById('btn-generate').disabled,
+    stageHiddenOnPhotos: document.querySelector('.stage').hidden,
     progress: window.ArchiveApp.getProgress(),
     postVisible: !!document.getElementById('btn-post').offsetParent
   }));
-  expect('仅完成第 1 页（照片）时，总生成按钮仍保持禁用',
-    step1State.generateDisabled && step1State.progress === 1 && !step1State.postVisible,
+  expect('第 1 页选图后仅展示图片不生成预览，总按钮仍保持禁用',
+    step1State.generateDisabled && step1State.stageHiddenOnPhotos && step1State.progress === 1 && !step1State.postVisible,
     JSON.stringify(step1State));
 
   await clickSafe(page, '#btn-step-next');
   await settle(150);
-  const step2Disabled = await page.$eval('#btn-generate', (b) => b.disabled);
+  const step2State = await page.evaluate(() => ({
+    disabled: document.getElementById('btn-generate').disabled,
+    stageShownOnStyle: !document.querySelector('.stage').hidden,
+    tab: window.ArchiveApp.getTab()
+  }));
+  const step2Disabled = step2State.disabled;
+  expect('点下一步进入第 2 页「风格」后展开实时海报预览',
+    step2State.tab === 'style' && step2State.stageShownOnStyle,
+    JSON.stringify(step2State));
   await clickSafe(page, '#btn-step-next');
   await settle(150);
   const step3Disabled = await page.$eval('#btn-generate', (b) => b.disabled);

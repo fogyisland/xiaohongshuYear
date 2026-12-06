@@ -414,6 +414,7 @@
 
   function setActiveTab(tab) {
     if (!tab) return;
+    var prevTab = activeTab;
     activeTab = tab;
     visitedTabs[tab] = true;
     if (tab === 'style') {
@@ -429,7 +430,12 @@
     }
     syncTabsVisibility();
     updateActions();
-    ensureTabPanelInView(tab);
+    if (prevTab === 'photos' && tab !== 'photos' && Photos.count() > 0) {
+      global.scrollTo(0, 0);
+      syncStickyCompact();
+    } else {
+      ensureTabPanelInView(tab);
+    }
   }
 
   /* ---------- 草稿自动留存（仅非照片配置，9.46+ 容器 Storage） ---------- */
@@ -692,8 +698,10 @@
     els.add.disabled = isBusy || count >= CONFIG.limits.maxPhotos;
     els.add.textContent = count ? '＋ 再添加几张' : '＋ 从相册选择照片';
     els.panelSamples.hidden = false;
-    els.stage.hidden = count === 0;
-    document.body.classList.toggle('has-photos', count > 0);
+    /* 第 1 页（照片）只展示已选图片，不展示生成海报；进入第 2-4 页后再展开实时海报工作台 */
+    var showStage = count > 0 && activeTab !== 'photos';
+    els.stage.hidden = !showStage;
+    document.body.classList.toggle('has-photos', showStage);
     if (els.emptyPreview) {
       els.emptyPreview.hidden = count > 0;
       if (count === 0) renderEmptyPreview();
@@ -707,7 +715,7 @@
 
   function syncStickyCompact() {
     if (!els.workbenchSticky) return;
-    var compact = Photos.count() > 0 && global.scrollY > 48;
+    var compact = !els.stage.hidden && global.scrollY > 48;
     els.workbenchSticky.classList.toggle('is-compact', compact);
   }
 
@@ -1225,7 +1233,10 @@
           Play.syncWords();
           updateActions();
         },
-        onSelect: function (photoId) { Adjust.select(photoId); },
+        onSelect: function (photoId) {
+          if (activeTab === 'photos') setActiveTab('style');
+          Adjust.select(photoId);
+        },
         onStructuralChange: requestAnimatedRender,
         setBusy: setBusy,
         toast: toast,
