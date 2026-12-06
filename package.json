@@ -1,0 +1,12 @@
+{
+  "name": "archive-2026-xhs-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小红书小工具：2026 年度存档（投稿方向 #我的2026存档）",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "validate": "node tools/validate.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/shot.mjs"
+  }
+}

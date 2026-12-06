@@ -1,0 +1,5 @@
+dist/
+shots/
+build-tmp/
+__pycache__/
+*.pyc
